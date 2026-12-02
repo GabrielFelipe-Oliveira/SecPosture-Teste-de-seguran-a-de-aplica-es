@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SecPosture</title>
+  <meta name="description" content="Analise a postura de segurança do seu site com verificações de latência, HTTPS/TLS e security headers.">
+  <meta name="theme-color" content="#f7f9fb">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231c4263'/%3E%3Cstop offset='1' stop-color='%23426d90'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4 56 14v18c0 15-10 25-24 28C18 57 8 47 8 32V14z' fill='url(%23g)'/%3E%3Cpath d='m22 33 7 7 14-15' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] },
+          colors: {
+            space: { 950: '#050914', 900: '#080e1f', 800: '#0d1630', 700: '#14214a' },
+            neon: { green: '#234f73', blue: '#234f73', red: '#bf4650', amber: '#a96f21', violet: '#426b8d' }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=mobile-responsive-20261202">
+</head>
+<body class="font-sans antialiased">
+
+  <!-- Fundo animado -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Sidebar (desktop) -->
+  <aside class="sidebar hidden lg:flex fixed left-4 top-4 bottom-4 w-[256px] flex-col glass p-5 z-30">
+    <div class="flex items-center gap-3 px-1 mb-8">
+      <div class="logo-mark"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="leading-tight">
+        <div class="font-extrabold tracking-tight text-lg">Sec<span class="text-gradient">Posture</span></div>
+        <div class="text-[11px] uppercase tracking-[0.18em] text-slate-400">QA · Web Security</div>
+      </div>
+    </div>
+
+    <nav class="flex flex-col gap-1.5" aria-label="Menu principal">
+      <button class="nav-item active" data-nav="new"><i class="fa-solid fa-satellite-dish"></i><span>Nova Análise</span></button>
+      <button class="nav-item" data-nav="results"><i class="fa-solid fa-chart-pie"></i><span>Dashboard de Resultados</span></button>
+      <button class="nav-item" data-nav="history"><i class="fa-solid fa-clock-rotate-left"></i><span>Histórico de Scans</span></button>
+      <button class="nav-item" data-nav="settings"><i class="fa-solid fa-sliders"></i><span>Configurações</span></button>
+    </nav>
+
+    <div class="mt-auto glass-inner tests-summary" aria-label="Quantidade de testes incluídos">
+      <span class="tests-summary-label">Testes que serão realizados:</span>
+      <strong class="tests-summary-value" id="tests-summary-value" aria-live="polite">6</strong>
+    </div>
+  </aside>
+
+  <!-- Navegação inferior (mobile) -->
+  <nav class="bottom-nav lg:hidden" aria-label="Menu principal">
+    <button class="bn-item active" data-nav="new"><i class="fa-solid fa-satellite-dish"></i><span>Análise</span></button>
+    <button class="bn-item" data-nav="results"><i class="fa-solid fa-chart-pie"></i><span>Resultados</span></button>
+    <button class="bn-item" data-nav="history"><i class="fa-solid fa-clock-rotate-left"></i><span>Histórico</span></button>
+    <button class="bn-item" data-nav="settings"><i class="fa-solid fa-sliders"></i><span>Config.</span></button>
+  </nav>
+
+  <main class="lg:ml-[288px] px-4 sm:px-6 lg:px-8 pt-6 pb-28 lg:pb-10 min-h-screen">
+
+    <!-- ============ NOVA ANÁLISE ============ -->
+    <section data-view="new" class="view view-enter">
+
+      <div id="panel-form" class="min-h-[calc(100vh-5rem)]">
+        <div class="hero-copy">
+          <span class="badge-pill"><span class="pulse-dot"></span> Security Posture Scanner</span>
+          <h1 class="hero-title">Descubra o quão <span class="text-gradient">seguro</span><br class="hidden sm:block"> e rápido é o seu site</h1>
+          <p>
+            Avalie a postura de segurança do seu site com uma análise clara de latência, HTTPS/TLS e
+            cabeçalhos de proteção. Entenda os resultados e saiba exatamente o que merece atenção.
+          </p>
+
+          <p class="hero-purpose-copy">
+            O SecPosture reúne verificações de segurança e desempenho para identificar pontos de atenção e orientar melhorias na proteção do seu site.
+          </p>
+        </div>
+
+        <div class="hero-workspace">
+          <div class="workspace-heading">
+            <div class="workspace-heading-main">
+              <span class="workspace-icon"><i class="fa-solid fa-shield-halved"></i></span>
+              <div>
+                <div class="workspace-eyebrow">Comece por aqui</div>
+                <h2>Analise seu site</h2>
+              </div>
+            </div>
+            <span class="workspace-status"><span class="pulse-dot"></span> Pronto</span>
+          </div>
+
+          <p class="workspace-description">Insira o endereço do site que deseja avaliar para iniciar a verificação.</p>
+
+          <form id="scan-form" class="scan-box" autocomplete="off" novalidate>
+            <i class="fa-solid fa-globe text-neon-blue text-lg hidden sm:block" aria-hidden="true"></i>
+            <input id="url-input" type="text" inputmode="url" spellcheck="false" autocapitalize="off"
+                   placeholder="https://seu-site.com.br" aria-label="URL do alvo" autofocus>
+            <button type="submit" class="btn-primary">
+              <span>Iniciar análise</span>
+            </button>
+          </form>
+
+          <div id="form-error" class="hidden alert-bad" role="alert"></div>
+
+          <div class="workspace-capabilities">
+            <div class="capabilities-heading">
+              <span>Verificações incluídas</span>
+              <span id="capabilities-count" aria-live="polite">6 selecionados</span>
+            </div>
+            <div class="capabilities-list" id="capabilities-list" aria-label="Selecione quais verificações deseja executar">
+              <label class="test-option" for="test-latency">
+                <input class="test-checkbox" type="checkbox" name="tests" id="test-latency" value="latency" checked>
+                <span class="test-option-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                <span class="test-option-icon" aria-hidden="true"><i class="fa-solid fa-gauge-high"></i></span>
+                <span class="test-option-name">Latência</span>
+              </label>
+              <label class="test-option" for="test-https-tls">
+                <input class="test-checkbox" type="checkbox" name="tests" id="test-https-tls" value="https_tls" checked>
+                <span class="test-option-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                <span class="test-option-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+                <span class="test-option-name">HTTPS &amp; TLS</span>
+              </label>
+              <label class="test-option" for="test-hsts">
+                <input class="test-checkbox" type="checkbox" name="tests" id="test-hsts" value="hsts" checked>
+                <span class="test-option-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                <span class="test-option-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+                <span class="test-option-name">HSTS</span>
+              </label>
+              <label class="test-option" for="test-csp">
+                <input class="test-checkbox" type="checkbox" name="tests" id="test-csp" value="csp" checked>
+                <span class="test-option-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                <span class="test-option-icon" aria-hidden="true"><i class="fa-solid fa-file-shield"></i></span>
+                <span class="test-option-name">CSP</span>
+              </label>
+              <label class="test-option" for="test-clickjacking">
+                <input class="test-checkbox" type="checkbox" name="tests" id="test-clickjacking" value="clickjacking" checked>
+                <span class="test-option-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                <span class="test-option-icon" aria-hidden="true"><i class="fa-solid fa-window-restore"></i></span>
+                <span class="test-option-name">Clickjacking</span>
+              </label>
+              <label class="test-option" for="test-mime">
+                <input class="test-checkbox" type="checkbox" name="tests" id="test-mime" value="mime" checked>
+                <span class="test-option-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                <span class="test-option-icon" aria-hidden="true"><i class="fa-solid fa-file-code"></i></span>
+                <span class="test-option-name">MIME sniffing</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="workspace-note">
+            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            <span>Utilize o scanner somente em sites que você administra ou tem autorização para analisar.</span>
+          </div>
+        </div>
+
+        <div id="recent-scans" class="hidden recent-scans-panel">
+          <div class="recent-header">
+            <div class="recent-heading-group">
+              <span class="recent-heading-icon" aria-hidden="true"><i class="fa-solid fa-clock-rotate-left"></i></span>
+              <div class="recent-heading-copy">
+                <span class="recent-eyebrow">Seu histórico</span>
+                <h2 class="recent-heading">Análises recentes</h2>
+                <p class="recent-description">Retome rapidamente uma verificação feita anteriormente.</p>
+              </div>
+            </div>
+            <span class="recent-side-label">Acesso rápido</span>
+          </div>
+          <div id="recent-list" class="flex flex-wrap gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Loading em tempo real -->
+      <div id="panel-loading" class="hidden max-w-6xl mx-auto min-h-[calc(100vh-5rem)] flex items-center">
+        <div class="grid lg:grid-cols-5 gap-6 w-full">
+          <div class="glass lg:col-span-2 p-8 flex flex-col items-center text-center">
+            <div class="radar" aria-hidden="true">
+              <div class="radar-sweep"></div>
+              <span class="radar-blip b1"></span><span class="radar-blip b2"></span><span class="radar-blip b3"></span>
+              <div class="radar-core"><i class="fa-solid fa-shield-halved"></i></div>
+            </div>
+            <div class="mt-7 text-[11px] uppercase tracking-[0.2em] text-neon-blue">Analisando alvo</div>
+            <div id="load-target" class="mt-1.5 font-mono text-sm sm:text-base text-white break-all"></div>
+            <div class="w-full mt-7">
+              <div class="flex justify-between text-xs text-slate-400 mb-2"><span>Progresso</span><span id="load-pct" class="font-mono text-white">0%</span></div>
+              <div class="progress"><div id="load-bar" class="progress-bar"></div></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 flex flex-col gap-6">
+            <div class="glass p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-semibold text-lg">Etapas da análise</h2>
+                <span class="text-xs text-slate-400 font-mono">tempo real</span>
+              </div>
+              <ol id="steps" class="flex flex-col gap-1"></ol>
+            </div>
+            <div class="glass p-5">
+              <div class="flex items-center gap-2 text-xs text-slate-400 mb-3 font-mono"><i class="fa-solid fa-terminal"></i> scanner.log</div>
+              <div id="scan-log" class="terminal"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DASHBOARD DE RESULTADOS ============ -->
+    <section data-view="results" class="view hidden">
+      <div id="results-empty" class="hidden min-h-[calc(100vh-5rem)] flex flex-col items-center justify-center text-center">
+        <div class="empty-icon"><i class="fa-solid fa-chart-pie"></i></div>
+        <h2 class="text-2xl font-bold mt-6">Nenhum resultado ainda</h2>
+        <p class="text-slate-400 mt-2 max-w-md">Execute uma análise para ver o total de testes, as métricas e o diagnóstico detalhado do seu site.</p>
+        <button class="btn-primary mt-7" data-nav="new"><i class="fa-solid fa-satellite-dish"></i><span>Nova Análise</span></button>
+      </div>
+      <div id="results-root" class="hidden max-w-7xl mx-auto"></div>
+    </section>
+
+    <!-- ============ HISTÓRICO ============ -->
+    <section data-view="history" class="view hidden">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+          <div>
+            <div class="eyebrow">Registro</div>
+            <h2 class="page-title">Histórico de Scans</h2>
+            <p class="text-slate-400 mt-1">Os últimos 50 scans ficam salvos no servidor.</p>
+          </div>
+          <button id="btn-clear-history" class="btn-ghost danger"><i class="fa-solid fa-trash-can"></i> Limpar histórico</button>
+        </div>
+        <div id="history-list" class="flex flex-col gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ============ CONFIGURAÇÕES ============ -->
+    <section data-view="settings" class="view hidden">
+      <div class="max-w-3xl mx-auto">
+        <div class="mb-8">
+          <div class="eyebrow">Preferências</div>
+          <h2 class="page-title">Configurações</h2>
+          <p class="text-slate-400 mt-1">Ajustes aplicados a cada nova análise. Ficam salvos neste navegador.</p>
+        </div>
+
+        <div class="glass p-6 sm:p-8 flex flex-col gap-8">
+          <div>
+            <div class="flex justify-between items-baseline mb-1">
+              <label for="set-timeout" class="font-semibold">Timeout por requisição</label>
+              <span id="set-timeout-val" class="font-mono text-neon-blue">10 s</span>
+            </div>
+            <p class="text-sm text-slate-400 mb-3">Tempo máximo de espera por resposta do alvo (3 a 30 segundos).</p>
+            <input id="set-timeout" type="range" min="3" max="30" step="1" class="range">
+          </div>
+
+          <div>
+            <div class="flex justify-between items-baseline mb-1">
+              <label for="set-samples" class="font-semibold">Amostras de latência</label>
+              <span id="set-samples-val" class="font-mono text-neon-blue">3</span>
+            </div>
+            <p class="text-sm text-slate-400 mb-3">Quantas requisições são feitas para calcular a média do tempo de resposta (1 a 5).</p>
+            <input id="set-samples" type="range" min="1" max="5" step="1" class="range">
+          </div>
+
+          <div>
+            <label for="set-ua" class="font-semibold">User-Agent</label>
+            <p class="text-sm text-slate-400 mb-3">Identificação enviada ao servidor alvo durante o scan.</p>
+            <input id="set-ua" type="text" class="field font-mono text-sm" maxlength="200" spellcheck="false">
+          </div>
+
+          <div class="flex items-center justify-between gap-6">
+            <div>
+              <div class="font-semibold">Expandir todos os diagnósticos</div>
+              <p class="text-sm text-slate-400">Desativado: todos os diagnósticos começam fechados. Ative para abrir todos automaticamente.</p>
+            </div>
+            <label class="switch"><input id="set-expand" type="checkbox"><span class="slider"></span></label>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-2 border-t border-white/5">
+            <button id="btn-reset-settings" class="btn-ghost"><i class="fa-solid fa-rotate-left"></i> Restaurar padrões</button>
+          </div>
+        </div>
+
+        <div class="glass p-6 mt-6 text-sm text-slate-300 leading-relaxed">
+          <div class="font-semibold text-white mb-2"><i class="fa-solid fa-user-shield text-neon-green mr-2"></i>Sobre a segurança do scanner</div>
+          O servidor bloqueia alvos que resolvem para endereços internos (localhost, redes privadas, metadados de nuvem) para evitar ataques SSRF.
+          Para testar sites locais em desenvolvimento, inicie o servidor com <code class="code-inline">ALLOW_PRIVATE_TARGETS=true</code>.
+          Use a ferramenta apenas em sites que você administra ou tem autorização para analisar.
+        </div>
+      </div>
+    </section>
+    <footer class="app-footer" aria-label="Rodapé do SecPosture QA">
+      <span><strong>SecPosture QA</strong> · Segurança e qualidade web</span>
+      <span>Scanner de postura de segurança</span>
+    </footer>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+  <script src="js/app.js?v=global-blue-palette-20261107"></script>
+</body>
+</html>
