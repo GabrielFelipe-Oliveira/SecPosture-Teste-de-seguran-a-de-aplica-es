@@ -1,5 +1,7 @@
 # SecPosture QA
 
+Navegue - https://secposture-qa.onrender.com/
+
 Análise real de latência, HTTPS/TLS e Security Headers, com interface moderna em tema claro (Tailwind + Chart.js + FontAwesome).
 
 ## Executar
